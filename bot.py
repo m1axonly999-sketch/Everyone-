@@ -44,7 +44,7 @@ def main_menu() -> ReplyKeyboardMarkup:
 
 def item_keyboard(item: str, remaining: int) -> InlineKeyboardMarkup:
     buttons = [[InlineKeyboardButton(
-        text="📋 Copy", copy_text=CopyTextButton(text=item)
+        text="📋 Copy", copy_text=CopyTextButton(text=item if item.strip() else 'Empty')
     )]]
     if remaining > 0:
         buttons.append([InlineKeyboardButton(
