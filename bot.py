@@ -5,6 +5,7 @@ import re
 from collections import deque
 from typing import Deque
 
+from aiohttp import web
 from aiogram import Bot, Dispatcher, F, Router
 from aiogram.filters import Command
 from aiogram.types import (
@@ -12,7 +13,7 @@ from aiogram.types import (
     ReplyKeyboardMarkup, KeyboardButton, CopyTextButton,
 )
 
-# Configure BOT_TOKEN in Railway -> Variables. Never commit the token.
+# Configure BOT_TOKEN in Render/Railway -> Variables. Never commit the token.
 BOT_TOKEN = os.getenv("BOT_TOKEN")
 
 router = Router()
@@ -44,7 +45,7 @@ def main_menu() -> ReplyKeyboardMarkup:
 
 def item_keyboard(item: str, remaining: int) -> InlineKeyboardMarkup:
     buttons = [[InlineKeyboardButton(
-        text="📋 Copy", copy_text=CopyTextButton(text=item if item.strip() else 'Empty')
+        text="📋 Copy", copy_text=CopyTextButton(text=item if item.strip() else "Empty")
     )]]
     if remaining > 0:
         buttons.append([InlineKeyboardButton(
@@ -167,6 +168,21 @@ async def help_command(message: Message) -> None:
     )
 
 
+async def health_check(request: web.Request) -> web.Response:
+    return web.Response(text="Bot is running!")
+
+
+async def start_web_server() -> None:
+    app = web.Application()
+    app.router.add_get("/", health_check)
+    app.router.add_get("/health", health_check)
+    runner = web.AppRunner(app)
+    await runner.setup()
+    port = int(os.environ.get("PORT", 8000))
+    site = web.TCPSite(runner, "0.0.0.0", port)
+    await site.start()
+
+
 async def main() -> None:
     if not BOT_TOKEN:
         raise RuntimeError("BOT_TOKEN environment variable is missing.")
@@ -174,7 +190,10 @@ async def main() -> None:
     dp = Dispatcher()
     dp.include_router(router)
     print("Bot is running...")
-    await dp.start_polling(bot)
+    await asyncio.gather(
+        start_web_server(),
+        dp.start_polling(bot),
+    )
 
 
 if __name__ == "__main__":
