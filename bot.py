@@ -13,7 +13,7 @@ from aiogram.types import (
 )
 
 # Configure BOT_TOKEN in Railway -> Variables. Never commit the token.
-BOT_TOKEN = os.getenv("BOT_TOKEN")
+BOT_TOKEN = os.getenv("8370247456:AAFFDLtJWmSB4Ecxz5sSbKXlPglo5lu9Va0")
 DATA_FILE = "delivery.txt"
 
 router = Router()
