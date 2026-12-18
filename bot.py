@@ -15,7 +15,7 @@ from aiogram.types import (
     ReplyKeyboardMarkup,
 )
 
-BOT_TOKEN = os.getenv("BOT_TOKEN", "YOUR_BOT_TOKEN_HERE")
+BOT_TOKEN = os.getenv("BOT_TOKEN", "8370247456:AAFFDLtJWmSB4Ecxz5sSbKXlPglo5lu9Va0")
 DATA_FILE = "delivery.txt"
 
 router = Router()
